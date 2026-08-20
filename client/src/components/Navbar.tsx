@@ -51,8 +51,8 @@ export default function Navbar() {
               className="text-xl font-extrabold tracking-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              <span className="text-[#312E81]">Repu</span>
-              <span className="text-[#2563EB]">AI</span>
+              <span className="text-[#312E81]">Ovation</span>
+              {/* <span className="text-[#2563EB]">AI</span> */}
             </span>
           </a>
 
