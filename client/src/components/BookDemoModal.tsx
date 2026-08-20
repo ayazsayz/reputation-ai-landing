@@ -38,6 +38,7 @@ export default function BookDemoModal({ isOpen, onClose }: BookDemoModalProps) {
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<BookDemoFormData>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<BookDemoFormData> = {};
@@ -70,26 +71,39 @@ export default function BookDemoModal({ isOpen, onClose }: BookDemoModalProps) {
     if (!validateForm()) return;
 
     setIsLoading(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setSubmitted(true);
-
-    // Reset after 3 seconds
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({
-        name: "",
-        phone: "",
-        email: "",
-        organization: "",
-        province: "",
-        city: "",
-        details: "",
-        preferredContact: "email",
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/book-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
-      onClose();
-    }, 3000);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
+      setSubmitted(true);
+
+      // Reset after 3 seconds
+      setTimeout(() => {
+        setSubmitted(false);
+        setFormData({
+          name: "",
+          phone: "",
+          email: "",
+          organization: "",
+          province: "",
+          city: "",
+          details: "",
+          preferredContact: "email",
+        });
+        onClose();
+      }, 3000);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -379,6 +393,12 @@ export default function BookDemoModal({ isOpen, onClose }: BookDemoModalProps) {
                       )}
                     </button>
                   </div>
+
+                  {submitError && (
+                    <p className="text-red-600 text-sm text-center" role="alert">
+                      {submitError}
+                    </p>
+                  )}
                 </form>
               )}
             </div>

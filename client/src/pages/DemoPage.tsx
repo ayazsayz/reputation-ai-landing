@@ -37,6 +37,7 @@ export default function DemoPage() {
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<BookDemoFormData>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<BookDemoFormData> = {};
@@ -69,13 +70,26 @@ export default function DemoPage() {
     if (!validateForm()) return;
 
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setSubmitted(true);
-
-    setTimeout(() => {
-      window.location.href = "/";
-    }, 3000);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/book-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
+      setSubmitted(true);
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 3000);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -444,6 +458,12 @@ export default function DemoPage() {
                       "Book Demo Now"
                     )}
                   </button>
+
+                  {submitError && (
+                    <p className="text-red-600 text-sm text-center pt-1" role="alert">
+                      {submitError}
+                    </p>
+                  )}
 
                   <p className="text-xs text-center text-slate-500 pt-2">
                     We respect your privacy. No spam, ever.
